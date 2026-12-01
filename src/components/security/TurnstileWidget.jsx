@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 const SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
 const TEST_SITE_KEY = '1x000000000000000000000000000000000AA'
 
-export default function TurnstileWidget({ onToken, resetKey = 0 }) {
+export default function TurnstileWidget({ onToken = () => {}, resetKey = 0 }) {
   const containerRef = useRef(null)
 
   useEffect(() => {

@@ -15,6 +15,6 @@ describe('sendChat', () => {
 
   it('gives up with a TimeoutError instead of leaving "Mengetik..." forever', async () => {
     vi.stubGlobal('fetch', hangingFetch)
-    await expect(sendChat('halo', [], 20)).rejects.toMatchObject({ name: 'TimeoutError' })
+    await expect(sendChat('halo', [], null, null, 20)).rejects.toMatchObject({ name: 'TimeoutError' })
   })
 })
