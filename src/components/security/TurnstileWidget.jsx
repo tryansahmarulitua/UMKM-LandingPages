@@ -5,13 +5,11 @@ const TEST_SITE_KEY = '1x000000000000000000000000000000000AA'
 
 export default function TurnstileWidget({ onToken, resetKey = 0 }) {
   const containerRef = useRef(null)
-  const callbackRef = useRef(onToken)
-  callbackRef.current = onToken
 
   useEffect(() => {
     let widgetId
     const notify = (value) => {
-      if (typeof callbackRef.current === 'function') callbackRef.current(value)
+      if (typeof onToken === 'function') onToken(value)
     }
     let cancelled = false
     const render = () => {
@@ -46,7 +44,7 @@ export default function TurnstileWidget({ onToken, resetKey = 0 }) {
         try { window.turnstile?.remove(widgetId) } catch { /* script unavailable */ }
       }
     }
-  }, [resetKey])
+  }, [resetKey, onToken])
 
   return <div ref={containerRef} className="min-h-[65px]" aria-label="Verifikasi keamanan" />
 }
