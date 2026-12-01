@@ -24,7 +24,7 @@ export default function Navbar({ profile, cartCount = 0 }) {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Link className="relative grid size-10 place-items-center rounded-full border border-line bg-white" to="/checkout" aria-label={`Keranjang, ${cartCount} item`}>
+          <Link className="relative grid size-10 place-items-center rounded-full border border-line bg-white" to="/keranjang" aria-label={`Keranjang, ${cartCount} item`}>
             <ShoppingCart className="size-4" aria-hidden="true" />
             {cartCount > 0 && <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-brand text-[11px] font-bold text-white">{cartCount}</span>}
           </Link>

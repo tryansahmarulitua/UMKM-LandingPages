@@ -26,9 +26,8 @@ export const FACTS = [
   { icon: ChefHat, label: 'Dibuat di dapur rumahan' },
 ]
 
-// Mirrors the manual ordering flow in Project Plan §1.1; update when online checkout ships.
 export const ORDER_STEPS = [
-  { title: 'Pilih produk', text: 'Lihat katalog dan pilih camilan yang kamu mau.' },
-  { title: 'Pesan lewat WhatsApp', text: 'Tekan tombol Pesan. WhatsApp terbuka dengan pesan yang sudah terisi.' },
-  { title: 'Bayar dan terima', text: 'Bayar lewat transfer, lalu ambil sendiri atau dikirim. Ongkir dikonfirmasi di WhatsApp.' },
+  { title: 'Pilih produk', text: 'Tekan + Keranjang pada produk yang kamu mau.' },
+  { title: 'Isi checkout', text: 'Buka Keranjang, isi nama dan WhatsApp, lalu pilih ambil sendiri atau dikirim.' },
+  { title: 'Bayar dan kirim bukti', text: 'Transfer sesuai rekening tujuan, lalu kirim bukti pembayaran lewat WhatsApp.' },
 ]

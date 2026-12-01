@@ -1,12 +1,12 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MessageCircle, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { categoryName, formatPrice } from '../../utils/formatters'
-import { orderLink } from '../../utils/whatsapp'
 import { ProductImage } from './ProductCard'
 import FlavourTags from './FlavourTags'
 
-export default function ProductModal({ product, phone, onClose, onAdd }) {
+export default function ProductModal({ product, onClose, onAdd, cartSize = 0 }) {
+  const [added, setAdded] = useState(false)
   useEffect(() => {
     if (!product) return
     const closeOnEscape = (event) => event.key === 'Escape' && onClose()
@@ -19,7 +19,13 @@ export default function ProductModal({ product, phone, onClose, onAdd }) {
   }, [product, onClose])
 
   if (!product) return null
-  const order = orderLink(phone, product.namaProduk)
+  const disabled = cartSize >= 20
+  function add() {
+    if (disabled) return
+    onAdd(product)
+    setAdded(true)
+    setTimeout(() => setAdded(false), 1200)
+  }
 
   return (
     <div className="fixed inset-0 z-60 flex items-end justify-center bg-ink/50 sm:items-center sm:p-6" onClick={onClose}>
@@ -45,14 +51,9 @@ export default function ProductModal({ product, phone, onClose, onAdd }) {
           <FlavourTags product={product} className="mt-3" />
           {product.deskripsi && <p className="mt-4 leading-relaxed text-muted">{product.deskripsi}</p>}
           <div className="mt-6 flex flex-col gap-3 sm:mt-auto sm:pt-6">
-            <button className="btn btn-primary" type="button" onClick={() => { onAdd(product); onClose() }}>
-              Tambah ke keranjang
+            <button className="btn btn-primary disabled:opacity-50" type="button" onClick={add} disabled={disabled}>
+              {added ? 'Ditambahkan' : '+ Keranjang'}
             </button>
-            {order && (
-              <a className="btn btn-outline" href={order} target="_blank" rel="noopener noreferrer">
-                <MessageCircle className="size-4" aria-hidden="true" /> Pesan lewat WhatsApp
-              </a>
-            )}
             <Link className="btn btn-outline" to={`/produk/${product.idProduk}`}>Lihat detail produk</Link>
           </div>
         </div>

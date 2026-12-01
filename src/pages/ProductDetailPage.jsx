@@ -1,11 +1,11 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, MessageCircle } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { ProductImage } from '../components/ui/ProductCard'
 import EmptyState from '../components/ui/EmptyState'
 import { PRODUCTS_UNAVAILABLE } from '../content'
 import { categoryName, formatPrice } from '../utils/formatters'
 import FlavourTags from '../components/ui/FlavourTags'
-import { orderLink } from '../utils/whatsapp'
 
 const backLink = (
   <Link className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink" to="/produk">
@@ -13,8 +13,9 @@ const backLink = (
   </Link>
 )
 
-export default function ProductDetailPage({ products, loading, failed, phone, onAdd }) {
+export default function ProductDetailPage({ products, loading, failed, onAdd, cartSize = 0 }) {
   const { id } = useParams()
+  const [added, setAdded] = useState(false)
   const product = products.find((item) => String(item.idProduk) === id)
 
   if (loading) {
@@ -41,7 +42,12 @@ export default function ProductDetailPage({ products, loading, failed, phone, on
     )
   }
 
-  const order = orderLink(phone, product.namaProduk)
+  function add() {
+    if (cartSize >= 20) return
+    onAdd(product)
+    setAdded(true)
+    setTimeout(() => setAdded(false), 1200)
+  }
 
   return (
     <main className="wrapper py-8 md:py-12">
@@ -54,14 +60,9 @@ export default function ProductDetailPage({ products, loading, failed, phone, on
           <p className="mt-3 text-2xl font-bold">{formatPrice(product.harga)}</p>
           <FlavourTags product={product} className="mt-3" />
           {product.deskripsi && <p className="mt-5 max-w-prose leading-relaxed text-muted">{product.deskripsi}</p>}
-          <button className="btn btn-primary mt-8 w-full sm:w-auto" type="button" onClick={() => onAdd(product)}>
-            Tambah ke keranjang
+          <button className="btn btn-primary mt-8 w-full sm:w-auto disabled:opacity-50" type="button" onClick={add} disabled={cartSize >= 20}>
+            {added ? 'Ditambahkan' : '+ Keranjang'}
           </button>
-          {order && (
-            <a className="btn btn-outline mt-3 w-full sm:w-auto" href={order} target="_blank" rel="noopener noreferrer">
-              <MessageCircle className="size-4" aria-hidden="true" /> Pesan lewat WhatsApp
-            </a>
-          )}
           <p className="mt-4 text-sm text-muted">Ongkos kirim dan ketersediaan dikonfirmasi lewat WhatsApp.</p>
         </div>
       </article>

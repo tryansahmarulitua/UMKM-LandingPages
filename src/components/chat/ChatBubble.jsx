@@ -23,6 +23,7 @@ export default function ChatBubble({ phone }) {
   const [coolingDown, setCoolingDown] = useState(false)
   const [turnstile, setTurnstile] = useState(null)
   const [ticket, setTicket] = useState(null)
+  const [turnstileKey, setTurnstileKey] = useState(0)
   const bodyRef = useRef(null)
   const inputRef = useRef(null)
   const cooldownTimer = useRef(null)
@@ -71,6 +72,8 @@ export default function ChatBubble({ phone }) {
         : 'Gagal menghubungi asisten.'
       setMessages((prev) => [...prev, { role: 'model', text: reply, failed: true }])
     } finally {
+      setTurnstile(null)
+      setTurnstileKey((key) => key + 1)
       setLoading(false)
     }
   }
@@ -119,7 +122,7 @@ export default function ChatBubble({ phone }) {
             {loading && <div className={`${aiBubble} text-muted`}>Mengetik…</div>}
           </div>
           {!ticket && <div className="border-t border-line bg-white px-3 pt-3">
-            <TurnstileWidget onToken={handleTurnstile} />
+            <TurnstileWidget resetKey={turnstileKey} onToken={handleTurnstile} />
           </div>}
           <form className="flex gap-2 border-t border-line bg-white p-3" onSubmit={send}>
             <input

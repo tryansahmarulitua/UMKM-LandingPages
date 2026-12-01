@@ -5,13 +5,17 @@ import TurnstileWidget from '../components/security/TurnstileWidget'
 import { formatPrice } from '../utils/formatters'
 import { waLink } from '../utils/whatsapp'
 
+const PHONE_PATTERN = /^(\+62|62|0)[\s-]?8[1-9](?:[\s-]?[0-9]){6,11}$/
+const RESULT_KEY = 'umkm_order_result'
+
 export default function CheckoutPage({ cart, onChangeQuantity, onRemove, onClear }) {
-  const [form, setForm] = useState({ namaPelanggan: '', noWhatsApp: '', pengiriman: 'Ambil sendiri' })
+  const [form, setForm] = useState({ namaPelanggan: '', noWhatsApp: '', pengiriman: 'Ambil sendiri', alamat: '' })
   const [token, setToken] = useState(null)
   const [settings, setSettings] = useState(null)
-  const [result, setResult] = useState(null)
+  const [result, setResult] = useState(() => { try { return JSON.parse(sessionStorage.getItem(RESULT_KEY) || 'null') } catch { return null } })
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [resetKey, setResetKey] = useState(0)
 
   useEffect(() => {
     getSettings().then(setSettings).catch(() => {})
@@ -20,7 +24,9 @@ export default function CheckoutPage({ cart, onChangeQuantity, onRemove, onClear
   const total = useMemo(() => cart.reduce((sum, item) => sum + Number(item.harga) * item.jumlah, 0), [cart])
 
   if (result) {
-    const message = `Halo, saya sudah membuat pesanan ${result.nomorPesanan}. Saya akan mengirim bukti transfer untuk diproses.`
+    const daftar = (result.items || []).map((item) => `- ${item.namaProduk} x${item.jumlah}`).join('\n')
+    const alamat = result.pengiriman === 'Dikirim' ? `\nAlamat: ${result.alamat || '-'}\nMohon info ongkir.` : ''
+    const message = `Halo, saya sudah membuat pesanan ${result.nomorPesanan}.\n${daftar}\nTotal: ${formatPrice(result.total)}\nPengiriman: ${result.pengiriman}${alamat}\nSaya akan mengirim bukti transfer untuk diproses.`
     const whatsapp = waLink(result.whatsapp || settings?.whatsapp, message)
     const payment = result.pembayaran || settings?.pembayaran || {}
     return (
@@ -28,15 +34,17 @@ export default function CheckoutPage({ cart, onChangeQuantity, onRemove, onClear
         <div className="rounded-2xl border border-line bg-white p-6 text-center sm:p-10">
           <p className="text-sm font-semibold text-brand">Pesanan berhasil dibuat</p>
           <h1 className="mt-2 text-3xl font-bold">{result.nomorPesanan}</h1>
-          <p className="mt-3 text-muted">Transfer sesuai total berikut, lalu kirim bukti pembayaran lewat WhatsApp.</p>
+          <p className="mt-3 text-left text-muted">1. Transfer sesuai total ke rekening tujuan.<br />2. Simpan bukti transfer.<br />3. Kirim bukti melalui WhatsApp.</p>
           <div className="mt-6 rounded-xl bg-brand-soft p-4 text-left text-sm">
+            <p className="font-semibold">Ringkasan pesanan</p>
+            {(result.items || []).map((item) => <p key={item.idProduk || item.namaProduk} className="mt-1">{item.namaProduk} × {item.jumlah}</p>)}
             <p>Bank: <strong>{payment.namaBank || '-'}</strong></p>
             <p className="mt-1">Nomor rekening: <strong>{payment.nomorRekening || '-'}</strong></p>
             <p className="mt-1">Atas nama: <strong>{payment.atasNama || '-'}</strong></p>
             <p className="mt-3 border-t border-brand/20 pt-3 text-lg font-bold">Total: {formatPrice(result.total)}</p>
           </div>
           {whatsapp && <a className="btn btn-primary mt-6 w-full" href={whatsapp} target="_blank" rel="noopener noreferrer">Kirim ke WhatsApp</a>}
-          <Link className="btn btn-outline mt-3 w-full" to="/produk">Kembali ke katalog</Link>
+          <Link className="btn btn-outline mt-3 w-full" to="/produk" onClick={() => sessionStorage.removeItem(RESULT_KEY)}>Kembali ke katalog</Link>
         </div>
       </main>
     )
@@ -45,19 +53,27 @@ export default function CheckoutPage({ cart, onChangeQuantity, onRemove, onClear
   async function submit(event) {
     event.preventDefault()
     setError('')
+    if (!PHONE_PATTERN.test(form.noWhatsApp)) return setError('Nomor WhatsApp tidak valid. Contoh: 081234567890.')
+    if (form.pengiriman === 'Dikirim' && !form.alamat.trim()) return setError('Alamat wajib diisi untuk pesanan yang dikirim.')
     if (!token) return setError('Selesaikan verifikasi keamanan terlebih dahulu.')
     setSubmitting(true)
     try {
       const order = await createOrder({
-        ...form,
+        namaPelanggan: form.namaPelanggan,
+        noWhatsApp: form.noWhatsApp,
+        pengiriman: form.pengiriman,
+        website: '',
         items: cart.map(({ idProduk, jumlah }) => ({ idProduk, jumlah })),
         turnstile: token,
       })
-      setResult(order)
+      const saved = { ...order, items: cart.map(({ idProduk, namaProduk, jumlah }) => ({ idProduk, namaProduk, jumlah })), pengiriman: form.pengiriman, alamat: form.alamat }
+      sessionStorage.setItem(RESULT_KEY, JSON.stringify(saved))
+      setResult(saved)
       onClear()
     } catch (submissionError) {
       setError(submissionError.message)
       setToken(null)
+      setResetKey((key) => key + 1)
     } finally {
       setSubmitting(false)
     }
@@ -93,9 +109,11 @@ export default function CheckoutPage({ cart, onChangeQuantity, onRemove, onClear
         <form className="rounded-2xl border border-line bg-white p-4 sm:p-6" onSubmit={submit}>
           <h2 className="text-xl font-bold">Data pemesan</h2>
           <label className="mt-5 block text-sm font-semibold">Nama<input className="mt-2 h-11 w-full rounded-lg border border-line px-3 font-normal" value={form.namaPelanggan} onChange={(event) => setForm({ ...form, namaPelanggan: event.target.value })} required maxLength="100" /></label>
-          <label className="mt-4 block text-sm font-semibold">Nomor WhatsApp<input className="mt-2 h-11 w-full rounded-lg border border-line px-3 font-normal" type="tel" value={form.noWhatsApp} onChange={(event) => setForm({ ...form, noWhatsApp: event.target.value })} placeholder="08xxxxxxxxxx" required /></label>
+          <label className="mt-4 block text-sm font-semibold">Nomor WhatsApp<input className="mt-2 h-11 w-full rounded-lg border border-line px-3 font-normal" type="tel" value={form.noWhatsApp} onChange={(event) => setForm({ ...form, noWhatsApp: event.target.value })} placeholder="08xxxxxxxxxx" required pattern="(\\+62|62|0)[\\s-]?8[1-9]([\\s-]?[0-9]){6,11}" /></label>
+          <label className="absolute -left-[9999px]" aria-hidden="true">Website<input tabIndex="-1" autoComplete="off" value="" onChange={() => {}} /></label>
           <fieldset className="mt-4"><legend className="text-sm font-semibold">Pesanan</legend><div className="mt-2 grid gap-2 sm:grid-cols-2"><label className="rounded-lg border border-line p-3 text-sm"><input className="mr-2" type="radio" name="pengiriman" value="Ambil sendiri" checked={form.pengiriman === 'Ambil sendiri'} onChange={(event) => setForm({ ...form, pengiriman: event.target.value })} />Ambil sendiri</label><label className="rounded-lg border border-line p-3 text-sm"><input className="mr-2" type="radio" name="pengiriman" value="Dikirim" checked={form.pengiriman === 'Dikirim'} onChange={(event) => setForm({ ...form, pengiriman: event.target.value })} />Dikirim</label></div></fieldset>
-          <div className="mt-5"><TurnstileWidget onToken={setToken} /></div>
+          {form.pengiriman === 'Dikirim' && <label className="mt-4 block text-sm font-semibold">Alamat pengiriman<textarea className="mt-2 min-h-24 w-full rounded-lg border border-line px-3 py-2 font-normal" value={form.alamat} onChange={(event) => setForm({ ...form, alamat: event.target.value })} required maxLength="500" /></label>}
+          <div className="mt-5"><TurnstileWidget resetKey={resetKey} onToken={setToken} /></div>
           {error && <p className="mt-2 text-sm text-red-700" role="alert">{error}</p>}
           <button className="btn btn-primary mt-4 w-full" type="submit" disabled={submitting || !token}>{submitting ? 'Memproses...' : 'Buat pesanan'}</button>
         </form>

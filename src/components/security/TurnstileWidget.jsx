@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 
 const SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+const TEST_SITE_KEY = '1x000000000000000000000000000000000AA'
 
-export default function TurnstileWidget({ onToken }) {
+export default function TurnstileWidget({ onToken, resetKey = 0 }) {
   const containerRef = useRef(null)
 
   useEffect(() => {
@@ -10,7 +11,7 @@ export default function TurnstileWidget({ onToken }) {
     const render = () => {
       if (!containerRef.current || !window.turnstile) return
       widgetId = window.turnstile.render(containerRef.current, {
-        sitekey: import.meta.env.VITE_TURNSTILE_SITE_KEY,
+        sitekey: import.meta.env.VITE_TURNSTILE_SITE_KEY || TEST_SITE_KEY,
         callback: onToken,
         'expired-callback': () => onToken(null),
         'error-callback': () => onToken(null),
@@ -29,7 +30,7 @@ export default function TurnstileWidget({ onToken }) {
     return () => {
       if (widgetId !== undefined) window.turnstile?.remove(widgetId)
     }
-  }, [onToken])
+  }, [onToken, resetKey])
 
   return <div ref={containerRef} className="min-h-[65px]" aria-label="Verifikasi keamanan" />
 }

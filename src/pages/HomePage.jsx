@@ -8,7 +8,7 @@ import { PRODUCTS_UNAVAILABLE } from '../content'
 
 const FEATURED_COUNT = 8
 
-export default function HomePage({ profile, products, loading, failed, phone, onAdd }) {
+export default function HomePage({ profile, products, loading, failed, onAdd, cartSize }) {
   return (
     <main>
       <HeroSection profile={profile} loading={loading} />
@@ -22,7 +22,7 @@ export default function HomePage({ profile, products, loading, failed, phone, on
         {loading
           ? <ProductGridSkeleton count={4} />
           : products.length > 0
-            ? <ProductGrid products={products.slice(0, FEATURED_COUNT)} phone={phone} onAdd={onAdd} />
+            ? <ProductGrid products={products.slice(0, FEATURED_COUNT)} onAdd={onAdd} cartSize={cartSize} />
             : <EmptyState>{failed ? PRODUCTS_UNAVAILABLE : 'Belum ada produk yang ditampilkan.'}</EmptyState>}
       </section>
       <OrderSteps />

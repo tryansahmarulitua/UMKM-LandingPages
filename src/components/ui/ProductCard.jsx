@@ -1,8 +1,8 @@
+import { useState } from 'react'
 import { Store } from 'lucide-react'
 import { assetUrl } from '../../services/api'
 import { categoryName, formatPrice } from '../../utils/formatters'
 import FlavourTags from './FlavourTags'
-import { orderLink } from '../../utils/whatsapp'
 
 export function ProductImage({ product, className = '' }) {
   const image = assetUrl(product.foto)
@@ -15,8 +15,15 @@ export function ProductImage({ product, className = '' }) {
   )
 }
 
-export default function ProductCard({ product, phone, onSelect, onAdd }) {
-  const order = orderLink(phone, product.namaProduk)
+export default function ProductCard({ product, onSelect, onAdd, cartSize = 0 }) {
+  const [added, setAdded] = useState(false)
+  const disabled = cartSize >= 20
+  function add() {
+    if (disabled) return
+    onAdd(product)
+    setAdded(true)
+    setTimeout(() => setAdded(false), 1200)
+  }
 
   return (
     // The title button stretches over the whole card (after:inset-0), so a heading is never nested inside a button.
@@ -36,10 +43,11 @@ export default function ProductCard({ product, phone, onSelect, onAdd }) {
         <strong className="text-[15px]">{formatPrice(product.harga)}</strong>
         <button
           type="button"
-          className="relative z-10 inline-flex h-9 items-center rounded-full bg-brand-soft px-3.5 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
-          onClick={() => onAdd(product)}
+          className="relative z-10 inline-flex h-9 items-center rounded-full bg-brand-soft px-3.5 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+          onClick={add}
+          disabled={disabled}
         >
-          Tambah
+          {added ? 'Ditambahkan' : '+ Keranjang'}
         </button>
       </div>
     </article>
