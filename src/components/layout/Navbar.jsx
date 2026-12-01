@@ -1,9 +1,9 @@
 import { Link, NavLink } from 'react-router-dom'
-import { MessageCircle } from 'lucide-react'
+import { MessageCircle, ShoppingCart } from 'lucide-react'
 import { business, NAV_ITEMS } from '../../content'
 import { askLink } from '../../utils/whatsapp'
 
-export default function Navbar({ profile }) {
+export default function Navbar({ profile, cartCount = 0 }) {
   const { name } = business(profile)
   const wa = askLink(profile?.noTelepon)
 
@@ -23,12 +23,18 @@ export default function Navbar({ profile }) {
             </NavLink>
           ))}
         </nav>
-        {wa && (
-          <a className="btn btn-primary max-sm:size-10 max-sm:px-0" href={wa} target="_blank" rel="noopener noreferrer" aria-label="Pesan lewat WhatsApp">
-            <MessageCircle className="size-4" aria-hidden="true" />
-            <span className="max-sm:hidden">Pesan lewat WhatsApp</span>
-          </a>
-        )}
+        <div className="flex items-center gap-2">
+          <Link className="relative grid size-10 place-items-center rounded-full border border-line bg-white" to="/checkout" aria-label={`Keranjang, ${cartCount} item`}>
+            <ShoppingCart className="size-4" aria-hidden="true" />
+            {cartCount > 0 && <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-brand text-[11px] font-bold text-white">{cartCount}</span>}
+          </Link>
+          {wa && (
+            <a className="btn btn-primary max-sm:size-10 max-sm:px-0" href={wa} target="_blank" rel="noopener noreferrer" aria-label="Pesan lewat WhatsApp">
+              <MessageCircle className="size-4" aria-hidden="true" />
+              <span className="max-sm:hidden">Pesan lewat WhatsApp</span>
+            </a>
+          )}
+        </div>
       </div>
     </header>
   )

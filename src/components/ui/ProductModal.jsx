@@ -6,7 +6,7 @@ import { orderLink } from '../../utils/whatsapp'
 import { ProductImage } from './ProductCard'
 import FlavourTags from './FlavourTags'
 
-export default function ProductModal({ product, phone, onClose }) {
+export default function ProductModal({ product, phone, onClose, onAdd }) {
   useEffect(() => {
     if (!product) return
     const closeOnEscape = (event) => event.key === 'Escape' && onClose()
@@ -45,8 +45,11 @@ export default function ProductModal({ product, phone, onClose }) {
           <FlavourTags product={product} className="mt-3" />
           {product.deskripsi && <p className="mt-4 leading-relaxed text-muted">{product.deskripsi}</p>}
           <div className="mt-6 flex flex-col gap-3 sm:mt-auto sm:pt-6">
+            <button className="btn btn-primary" type="button" onClick={() => { onAdd(product); onClose() }}>
+              Tambah ke keranjang
+            </button>
             {order && (
-              <a className="btn btn-primary" href={order} target="_blank" rel="noopener noreferrer">
+              <a className="btn btn-outline" href={order} target="_blank" rel="noopener noreferrer">
                 <MessageCircle className="size-4" aria-hidden="true" /> Pesan lewat WhatsApp
               </a>
             )}

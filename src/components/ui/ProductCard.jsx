@@ -15,7 +15,7 @@ export function ProductImage({ product, className = '' }) {
   )
 }
 
-export default function ProductCard({ product, phone, onSelect }) {
+export default function ProductCard({ product, phone, onSelect, onAdd }) {
   const order = orderLink(phone, product.namaProduk)
 
   return (
@@ -34,17 +34,13 @@ export default function ProductCard({ product, phone, onSelect }) {
       </div>
       <div className="flex items-center justify-between gap-2 p-3 sm:p-4">
         <strong className="text-[15px]">{formatPrice(product.harga)}</strong>
-        {order && (
-          <a
-            className="relative z-10 inline-flex h-9 items-center rounded-full bg-brand-soft px-3.5 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
-            href={order}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Pesan ${product.namaProduk} lewat WhatsApp`}
-          >
-            Pesan
-          </a>
-        )}
+        <button
+          type="button"
+          className="relative z-10 inline-flex h-9 items-center rounded-full bg-brand-soft px-3.5 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
+          onClick={() => onAdd(product)}
+        >
+          Tambah
+        </button>
       </div>
     </article>
   )

@@ -13,7 +13,7 @@ const backLink = (
   </Link>
 )
 
-export default function ProductDetailPage({ products, loading, failed, phone }) {
+export default function ProductDetailPage({ products, loading, failed, phone, onAdd }) {
   const { id } = useParams()
   const product = products.find((item) => String(item.idProduk) === id)
 
@@ -54,8 +54,11 @@ export default function ProductDetailPage({ products, loading, failed, phone }) 
           <p className="mt-3 text-2xl font-bold">{formatPrice(product.harga)}</p>
           <FlavourTags product={product} className="mt-3" />
           {product.deskripsi && <p className="mt-5 max-w-prose leading-relaxed text-muted">{product.deskripsi}</p>}
+          <button className="btn btn-primary mt-8 w-full sm:w-auto" type="button" onClick={() => onAdd(product)}>
+            Tambah ke keranjang
+          </button>
           {order && (
-            <a className="btn btn-primary mt-8 w-full sm:w-auto" href={order} target="_blank" rel="noopener noreferrer">
+            <a className="btn btn-outline mt-3 w-full sm:w-auto" href={order} target="_blank" rel="noopener noreferrer">
               <MessageCircle className="size-4" aria-hidden="true" /> Pesan lewat WhatsApp
             </a>
           )}

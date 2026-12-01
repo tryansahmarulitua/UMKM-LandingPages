@@ -6,7 +6,7 @@ import { PRODUCTS_UNAVAILABLE } from '../content'
 
 const ALL = 'Semua'
 
-export default function ProductsPage({ products, loading, failed, phone }) {
+export default function ProductsPage({ products, loading, failed, phone, onAdd }) {
   const [category, setCategory] = useState(ALL)
   const [query, setQuery] = useState('')
 
@@ -52,7 +52,7 @@ export default function ProductsPage({ products, loading, failed, phone }) {
         {loading
           ? <ProductGridSkeleton />
           : filteredProducts.length > 0
-            ? <ProductGrid products={filteredProducts} phone={phone} />
+            ? <ProductGrid products={filteredProducts} phone={phone} onAdd={onAdd} />
             : <EmptyState>{failed ? PRODUCTS_UNAVAILABLE : products.length ? 'Tidak ada produk yang cocok dengan pencarianmu.' : 'Belum ada produk yang ditampilkan.'}</EmptyState>}
       </div>
     </main>

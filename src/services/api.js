@@ -11,6 +11,23 @@ async function request(path, options) {
 
 export const getProducts = () => request('/public/produk')
 export const getProfile = () => request('/public/profil')
+export const getSettings = () => request('/public/pengaturan')
+
+export async function createOrder(payload) {
+  const response = await fetch(`${API_URL}/pesanan`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    const error = new Error(data.message || 'Pesanan gagal dibuat.')
+    error.status = response.status
+    error.errors = data.errors
+    throw error
+  }
+  return data
+}
 
 // A little longer than the API's own 30 s wait for Gemini, so the API can still answer with its error message.
 const CHAT_TIMEOUT_MS = 35_000
