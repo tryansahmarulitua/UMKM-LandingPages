@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { createOrder } from '../services/api'
+import { createOrder, getSettings } from '../services/api'
 import TurnstileWidget from '../components/security/TurnstileWidget'
 import { formatPrice } from '../utils/formatters'
 import { waLink } from '../utils/whatsapp'
@@ -8,16 +8,21 @@ import { waLink } from '../utils/whatsapp'
 export default function CheckoutPage({ cart, onChangeQuantity, onRemove, onClear }) {
   const [form, setForm] = useState({ namaPelanggan: '', noWhatsApp: '', pengiriman: 'Ambil sendiri' })
   const [token, setToken] = useState(null)
+  const [settings, setSettings] = useState(null)
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    getSettings().then(setSettings).catch(() => {})
+  }, [])
 
   const total = useMemo(() => cart.reduce((sum, item) => sum + Number(item.harga) * item.jumlah, 0), [cart])
 
   if (result) {
     const message = `Halo, saya sudah membuat pesanan ${result.nomorPesanan}. Saya akan mengirim bukti transfer untuk diproses.`
-    const whatsapp = waLink(result.whatsapp, message)
-    const payment = result.pembayaran || {}
+    const whatsapp = waLink(result.whatsapp || settings?.whatsapp, message)
+    const payment = result.pembayaran || settings?.pembayaran || {}
     return (
       <main className="wrapper max-w-2xl py-10 md:py-16">
         <div className="rounded-2xl border border-line bg-white p-6 text-center sm:p-10">
