@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { createOrder, getSettings } from '../services/api'
+import { createOrder } from '../services/api'
 import TurnstileWidget from '../components/security/TurnstileWidget'
 import { formatPrice } from '../utils/formatters'
 import { waLink } from '../utils/whatsapp'
@@ -8,20 +8,16 @@ import { waLink } from '../utils/whatsapp'
 export default function CheckoutPage({ cart, onChangeQuantity, onRemove, onClear }) {
   const [form, setForm] = useState({ namaPelanggan: '', noWhatsApp: '', pengiriman: 'Ambil sendiri' })
   const [token, setToken] = useState(null)
-  const [settings, setSettings] = useState(null)
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-
-  useEffect(() => {
-    getSettings().then(setSettings).catch(() => {})
-  }, [])
 
   const total = useMemo(() => cart.reduce((sum, item) => sum + Number(item.harga) * item.jumlah, 0), [cart])
 
   if (result) {
     const message = `Halo, saya sudah membuat pesanan ${result.nomorPesanan}. Saya akan mengirim bukti transfer untuk diproses.`
-    const whatsapp = waLink(result.nomorWhatsApp, message)
+    const whatsapp = waLink(result.whatsapp, message)
+    const payment = result.pembayaran || {}
     return (
       <main className="wrapper max-w-2xl py-10 md:py-16">
         <div className="rounded-2xl border border-line bg-white p-6 text-center sm:p-10">
@@ -29,9 +25,9 @@ export default function CheckoutPage({ cart, onChangeQuantity, onRemove, onClear
           <h1 className="mt-2 text-3xl font-bold">{result.nomorPesanan}</h1>
           <p className="mt-3 text-muted">Transfer sesuai total berikut, lalu kirim bukti pembayaran lewat WhatsApp.</p>
           <div className="mt-6 rounded-xl bg-brand-soft p-4 text-left text-sm">
-            <p>Bank: <strong>{result.namaBank || '-'}</strong></p>
-            <p className="mt-1">Nomor rekening: <strong>{result.nomorRekening || '-'}</strong></p>
-            <p className="mt-1">Atas nama: <strong>{result.atasNama || '-'}</strong></p>
+            <p>Bank: <strong>{payment.namaBank || '-'}</strong></p>
+            <p className="mt-1">Nomor rekening: <strong>{payment.nomorRekening || '-'}</strong></p>
+            <p className="mt-1">Atas nama: <strong>{payment.atasNama || '-'}</strong></p>
             <p className="mt-3 border-t border-brand/20 pt-3 text-lg font-bold">Total: {formatPrice(result.total)}</p>
           </div>
           {whatsapp && <a className="btn btn-primary mt-6 w-full" href={whatsapp} target="_blank" rel="noopener noreferrer">Kirim ke WhatsApp</a>}
@@ -97,7 +93,6 @@ export default function CheckoutPage({ cart, onChangeQuantity, onRemove, onClear
           <div className="mt-5"><TurnstileWidget onToken={setToken} /></div>
           {error && <p className="mt-2 text-sm text-red-700" role="alert">{error}</p>}
           <button className="btn btn-primary mt-4 w-full" type="submit" disabled={submitting || !token}>{submitting ? 'Memproses...' : 'Buat pesanan'}</button>
-          {settings?.whatsapp && <p className="mt-3 text-center text-xs text-muted">Butuh bantuan? Hubungi WhatsApp kami.</p>}
         </form>
       </div>
     </main>
